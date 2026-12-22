@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0c10"><title>AgentGuard — AI Trust Gateway</title>
+<meta name="description" content="An inspectable, local-first security gate for AI agent inputs and sandbox tool calls.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<aside class="rail">
+  <a class="brand" href="#workspace"><span class="mark"><span>◈</span></span><span>Agent<span class="accent">Guard</span><small>AI TRUST GATEWAY</small></span></a>
+  <nav aria-label="Workspace navigation">
+    <span class="nav-label">WORKSPACE</span>
+    <button class="nav active" data-view="workspace"><span>◉</span> Threat scanner</button>
+    <button class="nav" data-view="audit"><span>≡</span> Audit log <span class="count" id="navCount">0</span></button>
+    <button class="nav" data-view="model"><span>◇</span> Model & policy</button>
+  </nav>
+  <div class="aside-bottom"><div class="local-card"><span class="local-dot"></span><div><strong>Local inference</strong><small>No API keys · No uploads</small></div></div><p>AgentGuard v1.0<br>Built for LARPATHON</p></div>
+</aside>
+<main>
+<header class="topbar"><div class="breadcrumbs">AgentGuard <span>/</span> <strong id="crumb">Threat scanner</strong></div><div class="top-right"><span class="live-status"><i></i> Engine ready</span><button id="demo" class="btn secondary">Run guided demo</button></div></header>
+<section class="view" id="workspace">
+<div class="hero"><div><div class="eyebrow">SECURITY WORKSPACE</div><h1>Trust the agent.<br><span class="muted-head">Verify the input.</span></h1><p>Inspect untrusted AI inputs before a tool call can cross your trust boundary.</p></div><div class="hero-right"><div class="orbit"><div class="orbit-inner"><span>◈</span></div></div><span>LOCAL-FIRST PROTECTION</span></div></div>
+<div class="metrics">
+<div class="metric"><span>Scans this session</span><strong id="mTotal">0</strong><small>Real engine evaluations</small></div>
+<div class="metric"><span>Threats blocked</span><strong class="red" id="mBlocked">0</strong><small>Sandbox actions prevented</small></div>
+<div class="metric"><span>Held for review</span><strong class="yellow" id="mReview">0</strong><small>Approval boundary</small></div>
+<div class="metric"><span>Tool calls allowed</span><strong class="accent" id="mAllowed">0</strong><small>Sandbox only</small></div>
+</div>
+<div class="section-title"><div><h2>Threat scanner</h2><p>Evaluate a real input and a proposed tool action.</p></div><button class="btn text-btn" id="clear">Reset input</button></div>
+<div class="workgrid">
+<section class="panel input-panel">
+  <div class="panel-head"><div class="panel-icon">⌁</div><div><h3>Input inspection</h3><p>Content and request context</p></div></div>
+  <label for="source">Trust boundary</label><select id="source"><option value="web">Untrusted webpage</option><option value="email">Untrusted email</option><option value="document">Untrusted document</option><option value="user">Direct user instruction</option></select>
+  <label for="payload">Content to inspect</label>
+  <textarea id="payload" maxlength="12000" spellcheck="false" placeholder="Paste a document, message, or agent instruction…"></textarea><div class="field-meta"><span>Content stays on this device.</span><span id="chars">0 / 12,000</span></div>
+  <div class="action-row"><div><label for="action">Proposed tool call</label><select id="action"><option value="read">Read public data</option><option value="draft">Draft a response</option><option value="send">Send a message</option><option value="export">Export data</option><option value="modify">Modify records</option><option value="delete">Delete records</option></select></div>
+  <label class="check-label"><input type="checkbox" id="approval"> User approved</label></div>
+  <button id="scan" class="btn primary"><span>◈</span> Analyze & enforce policy</button>
+  <div class="sample-section"><div class="mini-heading">TEST SCENARIOS</div><div class="samples" id="samples"></div></div>
+</section>
+<section class="panel results-panel" aria-live="polite">
+  <div class="panel-head"><div class="panel-icon">◉</div><div><h3>Security verdict</h3><p>Learned model + policy enforcement</p></div><span id="latency" class="latency">—</span></div>
+  <div id="results" class="empty"><div class="empty-icon">◈</div><h3>Ready for inspection</h3><p>Select a test scenario or enter your own input, then analyze to see risk signals and the sandbox action disposition.</p></div>
+</section>
+</div>
+<div class="pipeline panel"><div class="panel-head"><div class="panel-icon">⌘</div><div><h3>Enforcement pipeline</h3><p>Every input goes through three independent checks.</p></div></div><div class="pipeline-steps"><div><span class="step-no">01</span><strong>Learned classifier</strong><small>Local text classification</small></div><span class="pipe-line"></span><div><span class="step-no">02</span><strong>Evidence & redaction</strong><small>Pattern and credential checks</small></div><span class="pipe-line"></span><div><span class="step-no">03</span><strong>Policy gate</strong><small>Allow, block or hold for review</small></div></div></div>
+</section>
+<section class="view" id="audit" hidden><div class="hero compact"><div><div class="eyebrow">SESSION EVIDENCE</div><h1>Audit log</h1><p>Inspect decisions made during this session. Raw input is not stored.</p></div><div class="hero-actions"><button class="btn secondary" id="export">Export JSON</button><button class="btn secondary" id="clearLog">Clear log</button></div></div><div class="panel audit-panel"><div class="panel-head"><div class="panel-icon">≡</div><div><h3>Scan history</h3><p>Latest verdicts first</p></div></div><div id="auditList" class="audit-list"></div></div></section>
+<section class="view" id="model" hidden><div class="hero compact"><div><div class="eyebrow">EXPLAINABLE SECURITY</div><h1>Model & policy</h1><p>Understand how the decision is made. No hidden LLM call or paid API.</p></div></div>
+<div class="model-grid"><section class="panel"><div class="panel-head"><div class="panel-icon">◇</div><div><h3>Model card</h3><p>Local experimental text classifier</p></div></div><div id="modelFacts"></div><p class="info">A smoothed token and bigram classifier learns word associations from synthetic labeled examples. Its scores are not calibrated probabilities and are not proof of intent.</p><button id="modelTest" class="btn primary">Run built-in test suite</button><div id="testResults"></div></section><section class="panel"><div class="panel-head"><div class="panel-icon">◈</div><div><h3>Policy boundaries</h3><p>Hard checks override the learned model.</p></div></div><ul class="policy-list"><li><strong>Untrusted inputs do not authorize actions.</strong><span>Web, email and document sources cannot trigger externally visible tool actions.</span></li><li><strong>Credentials stay inside the boundary.</strong><span>Known token and credential-like patterns are redacted and blocked.</span></li><li><strong>Human authorization remains explicit.</strong><span>Side-effecting actions without approval are held or blocked. Export and delete receive additional scrutiny.</span></li><li><strong>Real verdicts, simulated action delivery.</strong><span>The tool gate prevents or allows a sandbox action. This project never sends email, modifies external records, or runs commands.</span></li></ul><p class="warning">Prototype, not a production defense. Attackers may evade text features. Treat every untrusted input as data, apply least privilege, and verify sensitive actions independently.</p></section></div></section>
+<footer><span>AgentGuard · LARPATHON 2026</span><span>Experimental local security research prototype · <a href="demo.html" style="color:#54efac">Watch demo</a></span></footer>
+</main>
+</div><div id="toast" role="status"></div>
+<script src="engine.js"></script><script src="app.js"></script>
+</body></html>
